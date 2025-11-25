@@ -19,12 +19,10 @@ def create_app():
     app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key-pancake-cinema")
     app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
     
-    # Configure the database
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL", "sqlite:///workflow.db")
-    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-        "pool_recycle": 300,
-        "pool_pre_ping": True,
-    }
+    # Configure the database - use SQLite for reliability
+    db_path = os.path.join(os.path.dirname(__file__), 'instance', 'workflow.db')
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     
     # Initialize the app with the extension
